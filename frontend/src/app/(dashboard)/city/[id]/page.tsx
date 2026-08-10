@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Car,
+  Wind,
+  Zap,
+  Droplets,
+  Users,
+  CloudSun,
+  TramFront,
+} from "lucide-react";
+import { api } from "@/lib/api";
+import { useCityStore } from "@/store/cityStore";
+import { MetricCard } from "@/components/dashboard/MetricCard";
+import { LiveLineChart } from "@/components/charts/LiveLineChart";
+import { CityMap } from "@/components/map/CityMap";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { CityCopilot } from "@/components/dashboard/CityCopilot";
+import { Zone } from "@/types";
+
+export default function CityDetailPage({ params }: { params: { id: string } }) {
+  const { activeCity, setActiveCity, latestMetric, history, setHistory, weather } = useCityStore();
+  const [heatmap, setHeatmap] = useState<{ zone: Zone; snapshot: { aqi?: number } | null }[]>([]);
+
+  useEffect(() => {
+    api.cities.get(params.id).then(setActiveCity);
+    api.metrics.history(params.id, 6).then(setHistory);
+    api.metrics.heatmap(params.id).then(setHeatmap as never);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.id]);
+
+  if (!activeCity) {
+    return <p className="text-sm text-ink-muted">Loading city…</p>;
+  }
+
+  const m = latestMetric;
+
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* Metric grid — the 7 required real-time categories */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <MetricCard
+          label="Traffic congestion"
+          value={m ? m.trafficCongestionPct.toFixed(0) : "—"}
+          unit="%"
+          icon={Car}
+          accent="power"
+          subtext={m ? `${m.avgVehicleSpeedKmh.toFixed(0)} km/h avg speed` : undefined}
+        />
+        <MetricCard
+          label="Air quality (AQI)"
+          value={m ? m.aqi.toString() : "—"}
+          icon={Wind}
+          accent={m && m.aqi > 150 ? "alert" : "signal"}
+          subtext={m ? `PM2.5 ${m.pm25.toFixed(1)} µg/m³` : undefined}
+        />
+        <MetricCard
+          label="Electricity load"
+          value={m ? m.electricityLoadMw.toFixed(0) : "—"}
+          unit="MW"
+          icon={Zap}
+          accent="power"
+          subtext={m ? `${m.renewablePct.toFixed(0)}% renewable` : undefined}
+        />
+        <MetricCard
+          label="Water consumption"
+          value={m ? (m.waterConsumptionM3 / 1000).toFixed(1) : "—"}
+          unit="k m³"
+          icon={Droplets}
+          accent="signal"
+          subtext={m ? `${m.waterReserveLevelPct.toFixed(0)}% reserves` : undefined}
+        />
+        <MetricCard
+          label="Population"
+          value={m ? m.population.toLocaleString() : "—"}
+          icon={Users}
+          accent="signal"
+        />
+        <MetricCard
+          label="Weather"
+          value={weather ? `${weather.temperatureC.toFixed(0)}°` : "—"}
+          unit="C"
+          icon={CloudSun}
+          accent="power"
+          subtext={weather?.condition}
+        />
+        <MetricCard
+          label="Active vehicles"
+          value={m ? m.activeVehicles.toLocaleString() : "—"}
+          icon={Car}
+          accent="signal"
+        />
+        <MetricCard label="Public transport" value="On time" icon={TramFront} accent="signal" subtext="View lines below" />
+      </div>
+
+      <div className="skyline-divider" />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2 h-[420px]">
+          <CardHeader>
+            <span className="text-sm font-medium text-ink">Live map & pollution heatmap</span>
+          </CardHeader>
+          <div className="h-[calc(100%-49px)] p-2">
+            <CityMap city={activeCity} zoneHeatmap={heatmap} />
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <span className="text-sm font-medium text-ink">City Copilot</span>
+          </CardHeader>
+          <CardBody className="h-[371px] p-0">
+            <CityCopilot cityId={activeCity.id} />
+          </CardBody>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader><span className="text-sm text-ink">Traffic trend</span></CardHeader>
+          <CardBody><LiveLineChart history={history} field="trafficCongestionPct" label="Congestion %" color="#F2A93B" /></CardBody>
+        </Card>
+        <Card>
+          <CardHeader><span className="text-sm text-ink">Air quality trend</span></CardHeader>
+          <CardBody><LiveLineChart history={history} field="aqi" label="AQI" color="#E8564F" /></CardBody>
+        </Card>
+        <Card>
+          <CardHeader><span className="text-sm text-ink">Electricity load trend</span></CardHeader>
+          <CardBody><LiveLineChart history={history} field="electricityLoadMw" label="MW" color="#35C4C9" /></CardBody>
+        </Card>
+      </div>
+    </div>
+  );
+}

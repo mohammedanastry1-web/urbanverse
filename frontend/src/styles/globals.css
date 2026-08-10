@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0a0e14;
+  color: #e7ecef;
+}
+
+body {
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Signature element: skyline-silhouette section divider.
+   Encodes the "city" subject directly into a structural device,
+   used instead of a generic hairline rule. */
+.skyline-divider {
+  width: 100%;
+  height: 28px;
+  background-repeat: repeat-x;
+  background-size: 340px 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='28' viewBox='0 0 340 28'%3E%3Cpath fill='%231F2733' d='M0 28V14h6V8h5v6h4V4h6v10h6V2h5v12h6V6h6v8h4V0h6v14h6v-6h5v6h6V4h6v10h5V9h6v5h4V0h6v14h6v-6h5v6h6v-9h6v9h4V6h6v8h6V3h5v11h6V7h6v7h4v-8h6v8h6v-6h5v6h6V9h6v5h4V1h6v13h6v-5h5v5h6V6h6v8h4V4h6v10h6v-8h5v8h6v-4h6v4h4V9h6v5h6V0h5v14h6v-6h6v6h4V2h6v12h6v-8h5v8h6V6h6v8h4V0h6v14h6v-8h5v8h6v-4h6v4h4V9h6v5h6V4h5v10h6V6h6v8h4V0h6v14h6v-6h5v6h6v-8h6v8h4V4h6v10h6v-4h5v4h6V9h6v5h4V0h6v14h6v-6h5v6H0z'/%3E%3C/svg%3E");
+  opacity: 0.55;
+}
+
+.dark ::selection {
+  background: rgba(53, 196, 201, 0.35);
+}
+
+/* Focus visibility (accessibility floor) */
+:focus-visible {
+  outline: 2px solid #35c4c9;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Thin scrollbars for panel overflow areas */
+.uv-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.uv-scroll::-webkit-scrollbar-thumb {
+  background: #1f2733;
+  border-radius: 3px;
+}

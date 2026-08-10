@@ -1,0 +1,309 @@
+// UrbanVerse — Prisma Schema
+// PostgreSQL data model for the digital twin city simulator
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  CITY_ADMIN
+  ANALYST
+  VIEWER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  REVOKED
+}
+
+enum NotificationSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum NotificationCategory {
+  TRAFFIC
+  POLLUTION
+  ELECTRICITY
+  WATER
+  POPULATION
+  WEATHER
+  TRANSPORT
+  SYSTEM
+  AI_INSIGHT
+}
+
+enum WeatherCondition {
+  CLEAR
+  CLOUDY
+  RAIN
+  STORM
+  FOG
+  SNOW
+  HEATWAVE
+}
+
+// ─────────────────────────────────────────────────────────────
+// CORE ENTITIES
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  avatarUrl     String?
+  role          Role      @default(VIEWER) // global fallback role
+  isActive      Boolean   @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  memberships     CityMembership[]
+  ownedCities     City[]            @relation("CityOwner")
+  notifications   Notification[]
+  refreshTokens   RefreshToken[]
+  aiConversations AiConversation[]
+  auditLogs       AuditLog[]
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model City {
+  id           String   @id @default(uuid())
+  name         String
+  country      String
+  latitude     Float
+  longitude    Float
+  timezone     String   @default("UTC")
+  population   Int      @default(0)
+  areaKm2      Float    @default(0)
+  thumbnailUrl String?
+  isSimulated  Boolean  @default(true) // whether the simulation engine actively ticks this city
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownerId String
+  owner   User   @relation("CityOwner", fields: [ownerId], references: [id])
+
+  memberships    CityMembership[]
+  zones          Zone[]
+  metricSnapshots MetricSnapshot[]
+  trafficEvents   TrafficEvent[]
+  transportLines  TransportLine[]
+  weatherStates   WeatherState[]
+  notifications   Notification[]
+  aiConversations AiConversation[]
+
+  @@index([ownerId])
+}
+
+// Many-to-many between User and City with a role scoped to that city (RBAC)
+model CityMembership {
+  id       String           @id @default(uuid())
+  userId   String
+  cityId   String
+  role     Role             @default(VIEWER)
+  status   MembershipStatus @default(ACTIVE)
+  invitedAt DateTime        @default(now())
+  joinedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cityId])
+  @@index([cityId])
+}
+
+// Sub-areas of a city used for heatmaps (e.g. districts/neighborhoods)
+model Zone {
+  id        String   @id @default(uuid())
+  cityId    String
+  name      String
+  latitude  Float
+  longitude Float
+  radiusM   Int      @default(500)
+  density   Float    @default(0) // people per km2, used for population heatmap
+  createdAt DateTime @default(now())
+
+  city            City             @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  metricSnapshots MetricSnapshot[]
+
+  @@index([cityId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// TIME-SERIES METRICS (the "digital twin" pulse)
+// ─────────────────────────────────────────────────────────────
+
+// One row per tick per city (optionally per zone) — the core real-time table
+model MetricSnapshot {
+  id        String   @id @default(uuid())
+  cityId    String
+  zoneId    String?
+  timestamp DateTime @default(now())
+
+  // Traffic
+  trafficCongestionPct Float // 0-100
+  avgVehicleSpeedKmh   Float
+  activeVehicles       Int
+
+  // Pollution
+  aqi        Int   // Air Quality Index
+  co2Ppm     Float
+  pm25       Float
+
+  // Electricity
+  electricityLoadMw    Float
+  electricityCapacityMw Float
+  renewablePct         Float
+
+  // Water
+  waterConsumptionM3  Float
+  waterReserveLevelPct Float
+
+  // Population (slow-moving but tracked per snapshot for trend lines)
+  population Int
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  zone Zone? @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, timestamp])
+  @@index([zoneId, timestamp])
+}
+
+model WeatherState {
+  id          String           @id @default(uuid())
+  cityId      String
+  condition   WeatherCondition @default(CLEAR)
+  temperatureC Float
+  humidityPct  Float
+  windKmh      Float
+  timestamp    DateTime         @default(now())
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, timestamp])
+}
+
+model TrafficEvent {
+  id          String   @id @default(uuid())
+  cityId      String
+  latitude    Float
+  longitude   Float
+  type        String   // e.g. "accident", "congestion", "roadwork"
+  severity    Int      @default(1) // 1-5
+  description String?
+  startedAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId, startedAt])
+}
+
+model TransportLine {
+  id           String   @id @default(uuid())
+  cityId       String
+  name         String
+  type         String   // "bus", "metro", "tram", "ferry"
+  routeGeoJson Json     // full route geometry
+  onTimePct    Float    @default(95)
+  activeUnits  Int      @default(0)
+  ridershipDaily Int    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// NOTIFICATIONS & AI
+// ─────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String               @id @default(uuid())
+  userId    String?
+  cityId    String?
+  category  NotificationCategory
+  severity  NotificationSeverity @default(INFO)
+  title     String
+  message   String
+  isRead    Boolean              @default(false)
+  metadata  Json?
+  createdAt DateTime             @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city City? @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([cityId, createdAt])
+}
+
+model AiConversation {
+  id        String   @id @default(uuid())
+  userId    String
+  cityId    String?
+  title     String   @default("New conversation")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city     City?       @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  messages AiMessage[]
+
+  @@index([userId])
+}
+
+model AiMessage {
+  id             String   @id @default(uuid())
+  conversationId String
+  role           String   // "user" | "model"
+  content        String
+  createdAt      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}

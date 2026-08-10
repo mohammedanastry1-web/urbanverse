@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: urbanverse-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # Required for Socket.IO websocket upgrades through the ingress controller
+    nginx.ingress.kubernetes.io/websocket-services: "urbanverse-backend"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - urbanverse.example.com
+        - api.urbanverse.example.com
+      secretName: urbanverse-tls
+  rules:
+    - host: urbanverse.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: urbanverse-frontend
+                port:
+                  number: 3000
+    - host: api.urbanverse.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: urbanverse-backend
+                port:
+                  number: 4000

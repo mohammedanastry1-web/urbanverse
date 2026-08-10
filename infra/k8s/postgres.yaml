@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: urbanverse-postgres
+spec:
+  serviceName: urbanverse-postgres
+  replicas: 1
+  selector:
+    matchLabels: { app: urbanverse-postgres }
+  template:
+    metadata:
+      labels: { app: urbanverse-postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef: { name: urbanverse-secrets }
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "urbanverse"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "200m", memory: "256Mi" }
+            limits: { cpu: "1", memory: "1Gi" }
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: urbanverse-postgres
+spec:
+  selector: { app: urbanverse-postgres }
+  ports:
+    - port: 5432
+      targetPort: 5432
+  clusterIP: None
