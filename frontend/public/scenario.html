@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neo Harbor · UrbanVerse scenario lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:0 4% 40px;background:#090f17;color:#eef5fc;font:16px/1.5 system-ui;color-scheme:dark}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #273747}
+strong{font-size:20px}
+small,p,summary{color:#a7bbce}
+b,output,summary:hover{color:#59e2cd}
+h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.05em;margin:32px 0 0}
+p{margin:6px 0 20px}
+button,select{background:#182838;color:inherit;font:inherit;font-size:14px;border:1px solid #35495c;border-radius:9px;padding:10px 14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#59e2cd;color:#08141e}
+nav{justify-content:start;margin:24px 0}
+section,article{border:1px solid #263747;background:#101b27;border-radius:16px;padding:20px;min-width:0}
+main,#cards{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+#cards{grid-template-columns:repeat(3,1fr)}
+h2{font-size:17px;margin:0}
+.value{font-size:32px;font-weight:600;letter-spacing:-1px;margin:6px 0}
+label{display:block;margin:24px 0 8px;font-size:14px}
+output{float:right}
+input{width:100%;accent-color:#59e2cd;cursor:pointer}
+svg{width:100%;display:block;margin:22px 0 0}
+details{margin:22px 0;font-size:14px}
+summary{cursor:pointer}
+#impact{border-left:3px solid #59e2cd;padding-left:15px;color:#dbe9f6}
+@media(max-width:780px){main,#cards{grid-template-columns:1fr}article{padding:12px 18px}.value{display:inline-block;margin-right:14px;font-size:26px}}
+</style>
+<header><strong><b>▥</b> UrbanVerse</strong><small>NEO HARBOR &nbsp; / &nbsp; SIMULATED DATA</small></header>
+<h1>City scenario lab</h1>
+<p>Explore how transport and energy decisions affect a typical day in Neo Harbor.</p>
+<nav aria-label="Scenario presets">
+<button>Weekday</button><button>Rush hour</button><button>Heatwave</button><button>Green commute</button>
+</nav>
+<div id="cards"></div>
+<main>
+<section>
+<div class="row"><h2>24-hour comparison</h2>
+<select id="metric" aria-label="Chart metric"><option>Congestion</option><option>Air quality index</option><option>Grid demand</option></select></div>
+<svg viewBox="0 0 540 278" role="img" aria-label="Hourly scenario compared with weekday baseline"></svg>
+<div class="row"><small>┄ Weekday baseline</small><small><b>━ Selected scenario</b></small></div>
+</section>
+<section>
+<div class="row"><h2>Model inputs</h2><button id="reset">Reset</button></div>
+<label for="hour">Inspection time <output></output></label>
+<input id="hour" type="range" max="23">
+<label for="travel">Travel demand <output></output></label>
+<input id="travel" type="range" min="-30" max="50">
+<label for="shift">Car trips moved to transit <output></output></label>
+<input id="shift" type="range" max="60">
+<label for="temp">Temperature <output></output></label>
+<input id="temp" type="range" min="10" max="46">
+</section>
+</main>
+<p id="impact" aria-live="polite"></p>
+<button id="download">Download hourly comparison ↓ CSV</button>
+<details><summary>How the model works</summary>
+<p>These illustrative estimates use synthetic morning and evening peaks. Weekday assumes 27°C and no travel changes. Congestion scales with remaining car trips, capped at 100%. AQI starts at 38 plus 1.25 per congestion point. Grid demand includes daytime use, cooling above 24°C and extra electric transit. The temperature applies all day. This model is for exploring trade-offs and has no local calibration or predictive validation.</p></details>
+<script>
+const presets = [[8,0,0,27],[18,35,0,27],[14,0,0,43],[8,0,35,27]];
+const inputs = [...document.querySelectorAll('input')];
+const buttons = [...document.querySelectorAll('nav button')];
+const metric = document.querySelector('#metric');
+const hours = Array.from({length:24}, (_,i)=>i);
+const clock = h => String(h).padStart(2,'0')+':00';
+const signed = n => (n>0?'+':'')+n;
+
+function model(h, [,travel,shift,temp]) {
+  const peak = t => Math.exp(-(((h-t)/2.1)**2));
+  const cars = (1+travel/100)*(1-shift/100);
+  const congestion = Math.min(100,(16+57*peak(8)+62*peak(18)+17*peak(13))*cars);
+  const grid = 420+180*peak(14)+145*peak(19)+14*Math.max(0,temp-24)+shift*.7;
+  return [congestion,38+1.25*congestion,grid].map(Math.round);
+}
+const baseline = hours.map(h=>model(h,presets[0]));
+const scenario = () => hours.map(h=>model(h,inputs.map(i=>i.valueAsNumber)));
+
+function render(){
+  const values = inputs.map(i=>i.valueAsNumber);
+  const [hour,demand,shift,temp] = values;
+  document.querySelectorAll('output').forEach((o,i)=>{
+    o.value = [clock(hour),signed(demand)+'%',shift+'%',temp+'°C'][i];
+    inputs[i].setAttribute('aria-valuetext',o.value);
+  });
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(presets[i].every((v,j)=>v===values[j]))));
+  const data = scenario();
+  const units = ['%','',' MW'];
+  const delta = data[hour].map((v,i)=>v-baseline[hour][i]);
+  document.querySelector('#cards').innerHTML = data[hour].map((v,i)=>
+    `<article><small>${metric.options[i].text}</small><div class="value">${v}${units[i]}</div>
+    <small>${signed(delta[i])}${i===2?' MW':' pts'} vs weekday</small></article>`).join('');
+  const k = metric.selectedIndex;
+  const max = [100,200,1000][k];
+  const x = h=>46+h*21;
+  const y = v=>235-210*v/max;
+  const line = rows=>hours.map(h=>x(h)+','+y(rows[h][k])).join(' ');
+  document.querySelector('svg').innerHTML = `
+    <g fill="#a7bbce" font-size="14">
+    ${[0,1,2,3,4].map(i=>`<path d="M46 ${y(i*max/4)}h483" stroke="#2b3d4e"/><text x="38" text-anchor="end" y="${y(i*max/4)+5}">${i*max/4}</text>`).join('')}
+    ${[0,6,12,18,23].map(h=>`<text x="${x(h)}" y="262" text-anchor="middle">${h}h</text>`).join('')}</g>
+    <polyline points="${line(data)}" stroke="#59e2cd" stroke-width="4" fill="none"/>
+    <polyline points="${line(baseline)}" stroke="#b6c6de" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+    <path d="M${x(hour)} 25v210" stroke="#f2bb68" stroke-dasharray="3 4"/>
+    <circle cx="${x(hour)}" cy="${y(data[hour][k])}" r="6" fill="#f2bb68"/> `;
+  const peak = data.reduce((best,row,i)=>row[k]>data[best][k]?i:best,0);
+  document.querySelector('#impact').textContent =
+    `${metric.options[k].text} peaks at ${data[peak][k]}${units[k]} at ${clock(peak)}. `+
+    (shift ? 'Compare grid demand with congestion to see the cost of running extra electric transit.' :
+    'Move some car trips to transit to explore the effect on congestion and grid demand.');
+}
+function loadPreset(i){
+  inputs.forEach((input,j)=>input.value=presets[i][j]);
+  render();
+}
+buttons.forEach((button,i)=>button.onclick=()=>loadPreset(i));
+inputs.forEach(input=>input.oninput=render);
+metric.onchange=render;
+document.querySelector('#reset').onclick=()=>{metric.selectedIndex=0;loadPreset(0)};
+document.querySelector('#download').onclick=()=>{
+  const csv = ['hour,base_congestion_pct,base_aqi,base_mw,scenario_congestion_pct,scenario_aqi,scenario_mw',
+    ...scenario().map((row,h)=>[clock(h),...baseline[h],...row].join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'neo-harbor-simulation.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+loadPreset(3);
+</script>
+</html>

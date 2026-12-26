@@ -4,6 +4,10 @@
 
 ![stack](https://img.shields.io/badge/frontend-Next.js%20%2B%20TypeScript-black) ![stack](https://img.shields.io/badge/backend-Express%20%2B%20Socket.IO-green) ![stack](https://img.shields.io/badge/db-PostgreSQL%20%2B%20Prisma-blue) ![stack](https://img.shields.io/badge/AI-Gemini-orange)
 
+## Try the scenario lab
+
+Download [scenario.html](frontend/public/scenario.html) and open it locally, or visit /scenario.html on the frontend. No API keys, account or database needed. Choose Green commute, then compare congestion and grid demand against the same weekday hour. Export all 24 hours as CSV. These synthetic examples are separate from your saved cities and do not predict real-world outcomes.
+
 ## Features
 
 - 🔐 JWT authentication with refresh-token rotation

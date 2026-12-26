@@ -39,6 +39,8 @@ export default function LoginPage() {
           <h1 className="font-display text-xl font-semibold text-ink">UrbanVerse</h1>
           <p className="mt-1 text-sm text-ink-muted">Sign in to your digital twin control center.</p>
 
+          <a href="/scenario.html" className="mt-4 block text-sm text-signal hover:underline">Try the city simulator without signing in →</a>
+
           <form onSubmit={onSubmit} className="mt-6 space-y-4">
             <div>
               <label className="text-xs text-ink-muted">Email</label>
