@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UrbanVerse — Neo Harbor city simulator</title>
+<link rel="stylesheet" href="./urban.css">
+<header><a class="brand" href="#home"><svg width="35" height="34" viewBox="0 0 35 34" fill="currentColor"><path d="M1 26V12l8-4v22zm12 5V5l8-4v26zm12-5V11l8 4v15z"/></svg>UrbanVerse</a><nav><a href="#lab">Simulator</a><a href="#gallery">Gallery</a></nav><a class="cta" href="#lab">Open lab</a></header>
+<main id="home">
+<div class="hero">
+<div class="intro"><small>NEO HARBOR &nbsp; · &nbsp; DIGITAL TWIN</small>
+<h1>One city.<br><em>What if?</em></h1>
+<p>Explore a city in 3D. Flood a waterfront, predict the next rush hour and test a response before the roads fill up.</p>
+<a class="cta" href="#lab">Run a simulation &nbsp;</a></div>
+<div class="scene">
+<canvas aria-label="3D model of Neo Harbor. Drag to rotate, or use the controls below."></canvas>
+<div class="tools"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="homeView">Reset view</button></div>
+</div></div>
+<div class="ribbon"><small>NEO HARBOR &nbsp; / &nbsp; SIMULATED</small><span id="status"></span><a href="#home">View city</a></div>
+<section id="lab">
+<div class="row"><h2>Simulation lab</h2><button id="reset">Reset scenario</button></div>
+<div class="grid">
+<article><small>CONDITIONS</small>
+<label for="event">Emergency scenario</label><select id="event"></select>
+<label for="hour">Start time <output id="time"></output></label><input id="hour" type="range" min="0" max="23" value="17">
+<label for="flow">Travel demand <output id="demand"></output></label><input id="flow" type="range" min="60" max="140" value="100">
+<p id="impact"></p><a href="#home">Inspect 3D impact</a>
+</article>
+<article><small>TRAFFIC FORECAST</small><h3 id="next"></h3>
+<div id="chart"></div><p>Predicted congestion · next 6 hours</p><p id="difference"></p></article>
+<article><small>AI OPTIMIZER</small><h3 id="saving"></h3><p id="advice" aria-live="polite"></p><button class="cta" id="apply">Apply plan</button><p id="result"></p></article>
+</div>
+</section>
+<section id="gallery">
+<div class="row"><h2>Public scenarios</h2><button class="cta" id="publish">Save to public gallery</button></div>
+<p>Share your current simulation settings and forecast with everyone. Identical scenarios share one link.</p>
+<div role="status" id="notice"></div>
+<div id="runs" class="grid"></div>
+</section>
+<section id="method"><h2>Behind the forecast</h2>
+<p>Neo Harbor is fictional. A regression model learns from 28 days of synthetic hourly observations in your browser. It uses time, demand, disruption severity, bus capacity and detours. The orange road marks the affected corridor. Dark buildings illustrate simulated outages.</p>
+<p id="quality"></p><p>The optimizer scores 12 plans for the next hour. It favors lower congestion and penalizes extra resources, with no reward below 35% congestion. Recommendations use model predictions and fixed wording. Scenarios stay constant for six hours. This demonstration is unsuitable for real emergency decisions.</p><a href="#home">Back to Neo Harbor</a></section>
+</main>
+<script type="module" src="./main.mjs"></script>
+</html>

@@ -1,0 +1,20 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import app from './dist/server/index.js';
+const db=new DatabaseSync(':memory:');
+db.exec(readFileSync('drizzle/0000_scenarios.sql','utf8'));
+const DB={prepare(sql){
+ const stmt=db.prepare(sql);
+ let args=[];
+ return {bind(...values){args=values;return this},run(){return stmt.run(...args)},all(){return {results:stmt.all(...args)}}};
+}};
+const call=(body,q='')=>app.fetch(new Request('https://example.org/api/scenarios'+q,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),{DB});
+const input={incident:1,hour:17,demand:100,applied:true};
+assert.equal((await call({...input,hour:33})).status,400);
+const {key,plan}=await (await call(input)).json();
+await call(input);
+assert.equal((await (await call()).json()).length,1);
+assert.equal((await (await call(null,'?id='+key)).json())[0].congestion,plan.after);
+assert.ok(plan.base>plan.after);
+console.log('Gallery checks passed');
