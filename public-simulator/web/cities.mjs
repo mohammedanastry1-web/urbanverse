@@ -1,4 +1,4 @@
-import {setCity} from './satellite.mjs';
+import {setCity} from './streets.mjs';
 const $=id=>document.getElementById(id);
 export async function get(url,options){
  const r=await fetch(url,options);

@@ -33,7 +33,7 @@ el('quality').textContent='Mean absolute error: '+mae.toFixed(1)+' percentage po
 for(const id of ['hour','flow','event'])el(id).oninput=()=>{applied=false;update()};
 el('apply').onclick=()=>{applied=!applied;update()};
 el('reset').onclick=()=>{el('event').selectedIndex=0;el('hour').value=17;el('flow').value=cities.find(c=>c.slug===el('place').value).demand;applied=false;update()};
-el('place').onchange=()=>{profile();el('reset').click();el('notice').textContent=''};el('place').onchange();account().catch(()=>el('login').textContent='Retry sign-in');
+el('place').onchange=()=>{profile();el('reset').click();el('notice').textContent='';history.replaceState(null,'','?city='+el('place').value+location.hash);gallery()};profile();el('reset').click();account().catch(()=>el('login').textContent='Retry sign-in');
 
 const api='/api/scenarios';
 async function loadRuns(query=''){
@@ -51,7 +51,10 @@ function restore(row){
 }
 async function gallery(){
   try{
-    const rows=await loadRuns();
+    const slug=el('place').value;
+    el('runs').replaceChildren();
+    const rows=await loadRuns('?city='+encodeURIComponent(slug));
+    if(slug!==el('place').value)return;
     el('runs').replaceChildren();
     if(!rows.length)el('runs').textContent='No saved scenarios yet.';
     for(const row of rows){
@@ -88,6 +91,6 @@ el('publish').onclick=async()=>{
 const run=new URLSearchParams(location.search).get('run');
 if(run)loadRuns('?id='+encodeURIComponent(run)).then(([row])=>{
   if(!row)throw Error();
-  restore(row);
+  restore(row);gallery();
 }).catch(()=>{el('result').textContent='Saved run unavailable. Showing defaults.'});
 gallery();
