@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+:root{--mint:#68f5ce;--line:#243447;color-scheme:dark}
+body{margin:auto;max-width:1500px;background:#080e19;color:#f1f6fe;font:16px/1.55 system-ui,sans-serif;padding:0 5%}
+a{color:var(--mint);text-decoration:none}
+header,.row,.ribbon,.brand,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,.ribbon{border-bottom:1px solid var(--line);padding:21px 0}
+.brand{font-weight:720;font-size:23px;letter-spacing:-1px;color:white}
+.brand svg,em,small,output{color:var(--mint);font-style:normal}
+nav{gap:38px}
+nav a{color:#bbc9da}
+button,select,.cta{display:inline-block;border:1px solid #334865;background:#101c2c;color:inherit;font:600 14px system-ui;border-radius:9px;padding:11px 15px;cursor:pointer}
+.cta{background:var(--mint);border-color:transparent;color:#06231e}
+button:hover,a:hover{filter:brightness(1.2);text-decoration:underline}
+.hero{display:grid;grid-template-columns:39% 61%;align-items:center}
+.intro{z-index:1;padding:58px 0}
+small{font:600 12px monospace;letter-spacing:1px}
+h1,h2,h3{line-height:1.03;letter-spacing:-.055em}
+h1{font-size:clamp(58px,7.3vw,110px);margin:26px 0}
+p{color:#acbed3}
+.intro p{max-width:400px;font-size:18px;margin:0 0 30px}
+.intro .cta{padding:15px 24px}
+.scene{position:relative;height:clamp(480px,46vw,700px);background:radial-gradient(ellipse,#13355088,transparent 69%)}
+canvas{width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.tools{position:absolute;bottom:10px;right:0;gap:6px}
+.tools button{padding:8px 12px}
+.ribbon{border-top:1px solid var(--line);flex-wrap:wrap;font-size:14px}
+section{padding:55px 0}
+h2{font-size:clamp(30px,4vw,52px);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;margin-top:28px}
+article{border:1px solid var(--line);border-radius:16px;padding:24px;background:#0d1725;min-width:0}
+h3{font-size:32px;margin:24px 0}
+label{display:block;margin:20px 0 8px}
+output{float:right}
+select,input{width:100%;accent-color:var(--mint)}
+#chart{display:flex;gap:6px;height:155px;align-items:end}
+#chart div{text-align:center;flex:1;font:12px monospace}
+i{display:block;background:linear-gradient(#68f5ce,#155686);margin:6px 0;border-radius:4px}
+#method{border-top:1px solid var(--line);max-width:800px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.intro{padding:42px 0 0}.scene{height: min(85vw,520px)}nav{display:none}.tools button{padding:6px 10px}.tools{bottom:0}.ribbon{margin-top:20px}.brand{font-size:19px}.intro p{font-size:16px}.row{flex-wrap:wrap}}

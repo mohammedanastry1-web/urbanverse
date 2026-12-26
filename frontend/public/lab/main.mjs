@@ -1,0 +1,35 @@
+import {events,forecast,optimize,mae} from './model.mjs';
+import {draw} from './scene.mjs';
+const el=id=>document.getElementById(id);
+const clock=h=>String(h%24).padStart(2,'0')+':00';
+events.forEach(e=>el('event').add(new Option(e.name)));
+let applied=false;
+function update(){
+  const index=el('event').selectedIndex, event=events[index];
+  const h=+el('hour').value, flow=+el('flow').value;
+  const plan=optimize(h+1,flow,index);
+  const series=Array.from({length:6},(_,i)=>forecast(h+i+1,flow,index,applied?plan:undefined));
+  el('time').value=clock(h);
+  el('demand').value=flow+'%';
+  el('impact').textContent=event.closure+' · '+event.outage+'% power outage';
+  el('status').textContent=clock(h+1)+' · '+event.name+' · '+series[0]+'% congestion'+(applied?' · Plan active':'');
+  el('next').textContent=series[0]+'% at '+clock(h+1);
+  el('chart').innerHTML=series.map((v,i)=>`<div>${v}%<i style="height:${v}px"></i>${clock(h+i+1)}</div>`).join('');
+  const diff=series[0]-forecast(h+1,flow,0);
+  el('difference').textContent=(diff>0?'+':'')+diff+' points vs. normal traffic at the same demand without intervention.';
+  const actions=[];
+  if(plan.bus) actions.push('increase bus capacity by '+plan.bus+'%');
+  if(plan.detour) actions.push('open '+plan.detour+(plan.detour===1?' detour':' detours'));
+  el('saving').textContent=actions.length?(plan.base-plan.after)+' pts lower':'Hold steady';
+  el('advice').textContent=actions.length?'For '+clock(h+1)+', '+actions.join(' and ')+'. Predicted congestion falls from '+plan.base+'% to '+plan.after+'%.':'Keep current service. Extra resources have little predicted benefit.';
+  el('apply').hidden=!actions.length;
+  el('apply').style.display=actions.length?'inline-block':'none';
+  el('apply').textContent=applied?'Undo plan':'Apply plan';
+  el('result').textContent=applied?'Plan active across all six forecast hours.':'';
+  draw(index,event.outage,series[0],applied?plan:null);
+}
+el('quality').textContent='Mean absolute error: '+mae.toFixed(1)+' percentage points on 168 held-out simulated hours. This measures fit to the simulator only.';
+for(const id of ['hour','flow','event'])el(id).oninput=()=>{applied=false;update()};
+el('apply').onclick=()=>{applied=!applied;update()};
+el('reset').onclick=()=>{el('event').selectedIndex=0;el('hour').value=17;el('flow').value=100;applied=false;update()};
+update();
