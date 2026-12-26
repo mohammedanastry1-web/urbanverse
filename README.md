@@ -18,7 +18,6 @@ Download [scenario.html](frontend/public/scenario.html) and open it locally, or 
 - 🤖 Gemini-powered anomaly detection and a "City Copilot" chat assistant
 - 🔔 Real-time notification center
 - 🌓 Dark mode (dark-first "control tower" visual design)
-- 🐳 Docker Compose + Kubernetes manifests + GitHub Actions CI/CD
 
 ## Monorepo layout
 
@@ -26,43 +25,33 @@ Download [scenario.html](frontend/public/scenario.html) and open it locally, or 
 urbanverse/
 ├── backend/     Express + Socket.IO + Prisma API, simulation engine, Gemini integration
 ├── frontend/    Next.js 14 (App Router) + TypeScript + Tailwind + Mapbox + Chart.js
-├── infra/       Dockerfiles, docker-compose, nginx, Kubernetes manifests
-├── docs/        Architecture and deployment documentation
-└── .github/     CI/CD workflow
+├── infra/       Optional nginx and Kubernetes configurations
+└── docs/        Architecture and deployment documentation
 ```
 
 See `docs/ARCHITECTURE.md` for the full system design and data-flow diagram.
 
 ## Quick start (local development)
 
-### 1. Database
-```bash
-docker run -d --name urbanverse-pg -e POSTGRES_USER=urbanverse -e POSTGRES_PASSWORD=urbanverse -e POSTGRES_DB=urbanverse -p 5432:5432 postgres:16-alpine
+Install Node.js 20+ and PostgreSQL, or use a managed PostgreSQL database. Create an empty development database named `urbanverse` owned by your database user.
+
+1. Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`.
+2. Set `DATABASE_URL` to your connection string. Set distinct random JWT secrets, your Gemini key and the public Mapbox token in their respective files.
+3. Run these commands from the repository root against the development database only.
+
+```sh
+npm ci
+npm run prisma:generate
+npm run prisma:deploy
+npm run prisma:seed
+npm run dev:backend
 ```
 
-### 2. Backend
-```bash
-cd backend
-cp .env.example .env        # fill in JWT secrets + GEMINI_API_KEY
-npm install
-npx prisma migrate dev
-npm run prisma:seed         # creates admin@urbanverse.io / Admin@12345 + a demo city
-npm run dev                 # http://localhost:4000
-```
-
-### 3. Frontend
-```bash
-cd frontend
-cp .env.example .env        # set NEXT_PUBLIC_MAPBOX_TOKEN
-npm install
-npm run dev                 # http://localhost:3000
-```
-
-Log in with the seeded admin account and open the demo city ("Neo Harbor") to see the simulation ticking live.
+In a second terminal at the repository root, run `npm run dev:frontend`. Open http://localhost:3000 and sign in with the local demo account `admin@urbanverse.io` / `Admin@12345` to explore Neo Harbor. The API listens on port 4000.
 
 ## Deployment
 
-See `docs/DEPLOYMENT.md` for Docker Compose, Kubernetes, and managed-platform (Vercel/Render/Railway) instructions.
+See [Deployment](docs/DEPLOYMENT.md) for Node.js hosting and database migrations.
 
 ## Tech stack
 
@@ -72,7 +61,7 @@ See `docs/DEPLOYMENT.md` for Docker Compose, Kubernetes, and managed-platform (V
 | Backend | Node.js, Express, Socket.IO |
 | Database | PostgreSQL, Prisma ORM |
 | AI | Google Gemini API |
-| Infra | Docker, Kubernetes, nginx, GitHub Actions |
+| Runtime | Node.js 20+ |
 
 ## License
 

@@ -3,7 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "description": "AI-powered digital twin city simulator",
-  "workspaces": ["backend", "frontend"],
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
     "dev:backend": "npm run dev --workspace=backend",
     "dev:frontend": "npm run dev --workspace=frontend",
@@ -11,8 +14,8 @@
     "build:frontend": "npm run build --workspace=frontend",
     "prisma:generate": "npm run prisma:generate --workspace=backend",
     "prisma:migrate": "npm run prisma:migrate --workspace=backend",
-    "docker:up": "docker compose -f infra/docker/docker-compose.yml up --build",
-    "docker:down": "docker compose -f infra/docker/docker-compose.yml down"
+    "prisma:deploy": "npm run prisma:deploy --workspace=backend",
+    "prisma:seed": "npm run prisma:seed --workspace=backend"
   },
   "engines": {
     "node": ">=20.0.0"

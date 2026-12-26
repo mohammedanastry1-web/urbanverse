@@ -37,12 +37,10 @@ urbanverse/
 │   │   └── styles/                 # globals.css, tailwind layers
 │   └── public/
 │
-├── infra/
-│   ├── docker/                     # Dockerfiles
+└── infra/
 │   ├── nginx/                      # reverse proxy config
 │   └── k8s/                        # k8s manifests (optional prod deploy)
 │
-└── .github/workflows/              # CI/CD pipelines
 ```
 
 ## System Design Overview
