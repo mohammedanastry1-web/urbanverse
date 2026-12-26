@@ -2,20 +2,28 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UrbanVerse — Neo Harbor city simulator</title>
+<title>UrbanVerse — City simulator</title>
 <link rel="stylesheet" href="./urban.css">
-<header><a class="brand" href="#home"><svg width="35" height="34" viewBox="0 0 35 34" fill="currentColor"><path d="M1 26V12l8-4v22zm12 5V5l8-4v26zm12-5V11l8 4v15z"/></svg>UrbanVerse</a><nav><a href="#lab">Simulator</a><a href="#gallery">Gallery</a></nav><a class="cta" href="#lab">Open lab</a></header>
+<header><a class="brand" href="#home"><svg width="35" height="34" viewBox="0 0 35 34" fill="currentColor"><path d="M1 26V12l8-4v22zm12 5V5l8-4v26zm12-5V11l8 4v15z"/></svg>UrbanVerse</a><nav><a href="#lab">Simulator</a><a href="#gallery">Gallery</a></nav><a id="login" class="cta" target="_top" href="/signin-with-chatgpt?return_to=%2F%23admin">Sign in</a></header>
 <main id="home">
+<div class="row chooser"><label for="place">Explore a city</label><select id="place"></select><a id="adminLink" href="#admin" hidden>Admin dashboard</a></div>
 <div class="hero">
-<div class="intro"><small>NEO HARBOR &nbsp; · &nbsp; DIGITAL TWIN</small>
-<h1>One city.<br><em>What if?</em></h1>
-<p>Explore a city in 3D. Flood a waterfront, predict the next rush hour and test a response before the roads fill up.</p>
+<div class="intro"><small>CITY PROFILE</small>
+<h1 id="title">UrbanVerse</h1><p id="about"></p><a id="details" target="_blank" rel="noopener">About this city</a><br><br>
 <a class="cta" href="#lab">Run a simulation &nbsp;</a></div>
 <div class="scene">
 <canvas aria-label="3D model of Neo Harbor. Drag to rotate, or use the controls below."></canvas>
 <div class="tools"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="homeView">Reset view</button></div>
 </div></div>
-<div class="ribbon"><small>NEO HARBOR &nbsp; / &nbsp; SIMULATED</small><span id="status"></span><a href="#home">View city</a></div>
+<div class="ribbon"><small id="tag"></small><span id="status"></span><a href="#home">View city</a></div>
+<div class="facts">
+<article><small>POPULATION</small><strong id="pop"></strong></article>
+<article><small>WEATHER</small><strong id="weather"></strong></article>
+<article><small>AIR QUALITY</small><strong id="air"></strong></article>
+<article><small>ROAD SPEED · CENTRE</small><strong id="road"></strong></article>
+</div>
+<p id="asof"></p>
+<p class="sources"><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.met.no/">MET Norway</a> · GeoNames population · CAMS air quality · TomTom road segment where available. City layouts are illustrative.</p>
 <section id="lab">
 <div class="row"><h2>Simulation lab</h2><button id="reset">Reset scenario</button></div>
 <div class="grid">
@@ -36,9 +44,27 @@
 <div role="status" id="notice"></div>
 <div id="runs" class="grid"></div>
 </section>
+<section id="admin" hidden>
+<h2>Admin dashboard</h2><p id="summary"></p><div id="breakdown"></div>
+<button id="export">Download recent scenarios</button>
+<p>Report covers up to 1,000 recent saved runs. Use the simulation lab to test emergencies and compare plans.</p>
+<label for="edit">Manage cities</label><select id="edit"><option value="">Add city</option></select>
+<form id="settings">
+<label>City ID<input name="slug" pattern="[a-z][a-z0-9\-]{0,31}" required></label>
+<label>Name<input name="name" required maxlength="60"></label>
+<label>Country code<input name="country" pattern="[A-Z]{2}" required></label>
+<label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" required></label>
+<label>Longitude<input name="lon" type="number" step="any" min="-180" max="180" required></label>
+<label>Simulated demand (%)<input name="demand" type="number" min="60" max="140" required></label>
+<label>About<input name="about" maxlength="400"></label>
+<button class="cta">Save city</button><button type="button" id="remove" hidden>Remove city</button>
+</form>
+<div id="assistant" hidden><h3>Gemini Copilot</h3><p>Send the selected simulation and your question to Gemini. Leave out personal information.</p><textarea id="question" maxlength="400" rows="3">Explain the trade-offs in the recommended plan.</textarea><button id="ask">Ask about this simulation</button><p id="answer" role="status"></p></div>
+<p id="adminStatus" role="status"></p><div id="members" hidden><h3>Members</h3><p>Accounts appear after sign-in. Editors can manage cities and download scenario reports.</p></div>
+</section>
 <section id="method"><h2>Behind the forecast</h2>
-<p>Neo Harbor is fictional. A regression model learns from 28 days of synthetic hourly observations in your browser. It uses time, demand, disruption severity, bus capacity and detours. The orange road marks the affected corridor. Dark buildings illustrate simulated outages.</p>
-<p id="quality"></p><p>The optimizer scores 12 plans for the next hour. It favors lower congestion and penalizes extra resources, with no reward below 35% congestion. Recommendations use model predictions and fixed wording. Scenarios stay constant for six hours. This demonstration is unsuitable for real emergency decisions.</p><a href="#home">Back to Neo Harbor</a></section>
+<p>Neo Harbor is fictional. Each city uses an illustrative demand preset and the same synthetic model. Real weather and traffic readings are separate. A regression model learns from 28 days of synthetic hourly observations in your browser. It uses time, demand, disruption severity, bus capacity and detours. The orange road marks the affected corridor. Dark buildings illustrate simulated outages.</p>
+<p id="quality"></p><p>The optimizer scores 12 plans for the next hour. It favors lower congestion and penalizes extra resources, with no reward below 35% congestion. Recommendations use model predictions and fixed wording. Scenarios stay constant for six hours. This demonstration is unsuitable for real emergency decisions.</p><a href="#home">Back to city</a></section>
 </main>
 <script type="module" src="./main.mjs"></script>
 </html>

@@ -4,6 +4,8 @@ export default {
  async fetch(request,env){
   const {pathname,origin}=new URL(request.url);
   const path=pathname==='/'?'/index.html':pathname;
+  if(path==='/api/copilot')return copilot(request,env,new URL(request.url)).catch(()=>json({},503));
+  if(['/api/cities','/api/readings','/api/me','/api/admin'].includes(path))return manage(request,env,new URL(request.url)).catch(()=>json({},503));
   if(path!=='/api/scenarios'){
     if(!Object.hasOwn(assets,path))return new Response('Missing page',{status:404});
     const type=path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript';
@@ -22,7 +24,9 @@ export default {
         hour<0||hour>23||demand<60||demand>140||typeof applied!=='boolean')return json({},400);
       const plan=optimize(hour+1,demand,incident);
       const active=Number(applied && plan.after<plan.base);
-      const key=[incident,hour,demand,active].join('-');
+      const city=body.city??'neo';
+      if(city!=='neo'&&!(await catalog(env.DB)).some(c=>c.slug===city))return json({},400);
+      const key=(city==='neo'?'':city+'~')+[incident,hour,demand,active].join('-');
       await env.DB.prepare('INSERT INTO scenarios (scenario,incident,hour,demand,applied,congestion) VALUES (?,?,?,?,?,?) ON CONFLICT(scenario) DO NOTHING')
         .bind(key,incident,hour,demand,active,active?plan.after:plan.base).run();
       return json({key,plan});

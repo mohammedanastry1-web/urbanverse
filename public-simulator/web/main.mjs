@@ -1,3 +1,4 @@
+import {cities,cityName,slugOf,profile,account} from './cities.mjs';
 import {events,forecast,optimize,mae} from './model.mjs';
 import {draw} from './scene.mjs';
 const el=id=>document.getElementById(id);
@@ -31,8 +32,8 @@ function update(){
 el('quality').textContent='Mean absolute error: '+mae.toFixed(1)+' percentage points on 168 held-out simulated hours. This measures fit to the simulator only.';
 for(const id of ['hour','flow','event'])el(id).oninput=()=>{applied=false;update()};
 el('apply').onclick=()=>{applied=!applied;update()};
-el('reset').onclick=()=>{el('event').selectedIndex=0;el('hour').value=17;el('flow').value=100;applied=false;update()};
-update();
+el('reset').onclick=()=>{el('event').selectedIndex=0;el('hour').value=17;el('flow').value=cities.find(c=>c.slug===el('place').value).demand;applied=false;update()};
+el('place').onchange=()=>{profile();el('reset').click();el('notice').textContent=''};el('place').onchange();account().catch(()=>el('login').textContent='Retry sign-in');
 
 const api='/api/scenarios';
 async function loadRuns(query=''){
@@ -41,6 +42,7 @@ async function loadRuns(query=''){
   return response.json();
 }
 function restore(row){
+  const id=slugOf(row);if(!cities.some(c=>c.slug===id))throw Error();el('place').value=id;profile();
   el('event').selectedIndex=row.incident;
   el('flow').value=row.demand;
   el('hour').value=row.hour;
@@ -55,7 +57,7 @@ async function gallery(){
     for(const row of rows){
       const card=document.createElement('article');
       const label=document.createElement('strong');
-      label.textContent=events[row.incident].name+' · '+clock(row.hour);
+      label.textContent=cityName(slugOf(row))+' · '+events[row.incident].name+' · '+clock(row.hour);
       const summary=document.createElement('p');
       summary.textContent=row.demand+'% demand · '+row.congestion+'% forecast'+(row.applied?' · Plan active':'');
       const link=document.createElement('a');
@@ -72,7 +74,7 @@ el('publish').onclick=async()=>{
   notice.textContent='Saving…';
   try{
     const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({incident:el('event').selectedIndex,hour:+el('hour').value,demand:+el('flow').value,applied})});
+      body:JSON.stringify({city:el('place').value,incident:el('event').selectedIndex,hour:+el('hour').value,demand:+el('flow').value,applied})});
     if(!response.ok)throw Error();
     const {key}=await response.json();
     const link=document.createElement('a');

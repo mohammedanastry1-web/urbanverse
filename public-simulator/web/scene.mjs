@@ -1,14 +1,19 @@
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 let angle=-.65,zoom=1,state;
-const blocks=[];
+let currentCity;
+let blocks=[];
+function layout(slug){
+const seed=Array.from(slug).reduce((v,c)=>(v*31+c.charCodeAt(0))%997,0);blocks=[];
 for(let x=-5;x<=5;x++) for(let y=-5;y<=5;y++){
   if(x===-2)continue;
   const id=(x+5)*11+y+5;
-  const r=(id*73+17)%101/101;
+  const r=(id*73+17+seed*(id+1))%101/101;
   const height=.22+(.25+r)*3.1*Math.exp(-((x-1)**2+y*y)/10)+r*.58;
   blocks.push({x,y,id,height});
 }
+}
 export function draw(event,outage,traffic,plan){
+  const city=document.getElementById("place").value;if(city!==currentCity){currentCity=city;layout(city)}
   state=[event,outage,traffic,plan];
   const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
   canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
