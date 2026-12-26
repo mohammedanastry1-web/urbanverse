@@ -1,3 +1,4 @@
+import {setCity} from './satellite.mjs';
 const $=id=>document.getElementById(id);
 export async function get(url,options){
  const r=await fetch(url,options);
@@ -15,6 +16,7 @@ let revision=0;
 export async function profile(){
  const token=++revision;
  const c=cities.find(x=>x.slug===$('place').value);
+ setCity(c);
  $('title').textContent=c.name;
  document.title='UrbanVerse · '+c.name;
  $('tag').textContent=c.name.toUpperCase()+' / SIMULATED';

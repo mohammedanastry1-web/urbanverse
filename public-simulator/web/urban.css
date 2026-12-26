@@ -54,3 +54,13 @@ button:disabled{opacity:.65}
 #admin select{max-width:310px;display:block}
 #members label{overflow-wrap:anywhere}
 textarea{display:block;width:100%;max-width:600px;margin:12px 0;padding:12px;background:#101c2c;color:white}
+#satellite{border-top:1px solid var(--line)}
+#mapLink{margin:8px 0;background:transparent;color:var(--mint);border-color:var(--mint)}
+#viewport{position:relative;overflow:hidden;border-radius:14px;border:1px solid #334865;background:#101c2c;aspect-ratio:1.6}
+#earth{display:block;touch-action:none}
+#marker{position:absolute;border:3px solid white;box-shadow:0 0 0 4px #0b263f99;width:16px;height:16px;transform:translate(-50%,-50%);background:#00ae89;border-radius:50%;pointer-events:none}
+#width{position:absolute;bottom:10px;left:10px;background:#080e19dc;padding:5px 12px;border-radius:7px;font-size:14px;pointer-events:none}
+.mapbar{margin:16px 0}
+.mapbar label{margin:0;color:#acbed3}
+#mapDate{width:auto;border:1px solid #334865;padding:8px;border-radius:8px;background:#101c2c;color:white}
+#mapStatus{max-width:75%}

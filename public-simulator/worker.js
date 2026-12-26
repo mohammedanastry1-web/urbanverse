@@ -4,6 +4,21 @@ export default {
  async fetch(request,env){
   const {pathname,origin}=new URL(request.url);
   const path=pathname==='/'?'/index.html':pathname;
+  if(path==='/api/satellite'){
+    const q=new URL(request.url).searchParams;
+    const day=q.get('day'),box=q.get('box')?.split(',').map(Number);
+    const layers=['VIIRS_NOAA20_CorrectedReflectance_TrueColor','MODIS_Terra_CorrectedReflectance_TrueColor'];
+    const layer=layers[Number(q.get('sensor'))];
+    if(!layer||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||Date.parse(day)>Date.now()||
+      !box||box.length!==4||!box.every(Number.isFinite)||box[0]<-180||box[2]>180||box[1]<-90||box[3]>90||box[2]<=box[0]||box[3]<=box[1])return json({},400);
+    const base='https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&SRS=EPSG:4326&STYLES=&FORMAT=image/jpeg&WIDTH=960&HEIGHT=600';
+    const url=base+'&LAYERS='+layer+'&TIME='+day+'&BBOX='+box.map(n=>n.toFixed(5)).join(',');
+    try{
+      const r=await fetch(url,{signal:AbortSignal.timeout(8500),cf:{cacheEverything:true,cacheTtl:900}});
+      if(r.ok&&r.headers.get('content-type')?.includes('image/jpeg'))return new Response(r.body,{headers:{'Content-Type':'image/jpeg','Cache-Control':'public, max-age=900'}});
+    }catch{}
+    return json({error:'Image unavailable'},502);
+  }
   if(path==='/api/copilot')return copilot(request,env,new URL(request.url)).catch(()=>json({},503));
   if(['/api/cities','/api/readings','/api/me','/api/admin'].includes(path))return manage(request,env,new URL(request.url)).catch(()=>json({},503));
   if(path!=='/api/scenarios'){

@@ -36,3 +36,12 @@ assert.equal((await hit('admin','guest',{...extra,action:'remove'})).status,403)
 assert.equal((await hit('admin','owner',{...extra,action:'remove'})).status,200);
 assert.equal((await (await call({...input,city:'hyderabad'})).json()).key,'hyderabad~'+key);
 console.log('Admin and cities passed');
+assert.equal((await hit('satellite?box=1,2,3,4&day=invalid')).status,400);
+assert.equal((await hit('satellite?box=-200,2,3,4&day=2025-01-01')).status,400);
+const original=globalThis.fetch;
+globalThis.fetch=async url=>{
+ assert.ok(url.startsWith('https://gibs.earthdata.nasa.gov/wms/'));
+ return new Response('test',{headers:{'Content-Type':'image/jpeg'}});
+};
+assert.equal((await hit('satellite?box=1,2,3,4&day=2025-01-01&sensor=0')).status,200);
+globalThis.fetch=original;

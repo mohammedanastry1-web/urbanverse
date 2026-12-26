@@ -4,13 +4,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UrbanVerse — City simulator</title>
 <link rel="stylesheet" href="./urban.css">
-<header><a class="brand" href="#home"><svg width="35" height="34" viewBox="0 0 35 34" fill="currentColor"><path d="M1 26V12l8-4v22zm12 5V5l8-4v26zm12-5V11l8 4v15z"/></svg>UrbanVerse</a><nav><a href="#lab">Simulator</a><a href="#gallery">Gallery</a></nav><a id="login" class="cta" target="_top" href="/signin-with-chatgpt?return_to=%2F%23admin">Sign in</a></header>
+<header><a class="brand" href="#home"><svg width="35" height="34" viewBox="0 0 35 34" fill="currentColor"><path d="M1 26V12l8-4v22zm12 5V5l8-4v26zm12-5V11l8 4v15z"/></svg>UrbanVerse</a><nav><a href="#lab">Simulator</a><a href="#satellite" id="mapNav">Satellite</a><a href="#gallery">Gallery</a></nav><a id="login" class="cta" target="_top" href="/signin-with-chatgpt?return_to=%2F%23admin">Sign in</a></header>
 <main id="home">
 <div class="row chooser"><label for="place">Explore a city</label><select id="place"></select><a id="adminLink" href="#admin" hidden>Admin dashboard</a></div>
 <div class="hero">
 <div class="intro"><small>CITY PROFILE</small>
 <h1 id="title">UrbanVerse</h1><p id="about"></p><a id="details" target="_blank" rel="noopener">About this city</a><br><br>
-<a class="cta" href="#lab">Run a simulation &nbsp;</a></div>
+<a class="cta" href="#lab">Run a simulation</a> <a class="cta" id="mapLink" href="#satellite">Satellite map</a></div>
 <div class="scene">
 <canvas aria-label="3D model of Neo Harbor. Drag to rotate, or use the controls below."></canvas>
 <div class="tools"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="homeView">Reset view</button></div>
@@ -24,6 +24,22 @@
 </div>
 <p id="asof"></p>
 <p class="sources"><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.met.no/">MET Norway</a> · GeoNames population · CAMS air quality · TomTom road segment where available. City layouts are illustrative.</p>
+<section id="satellite">
+<div class="row"><h2 id="mapTitle">Satellite map</h2><button id="latest">Check latest</button></div>
+<p>Regional imagery from NASA · Updated after satellite passes. Clouds may hide the ground.</p>
+<div class="row mapbar">
+<label>Observation day (UTC) <input type="date" id="mapDate"></label>
+<div><button id="nearer" aria-label="Zoom in on satellite map">+</button>
+<button id="farther" aria-label="Zoom out on satellite map">−</button>
+<button id="center">Recenter</button></div>
+</div>
+<div id="viewport" tabindex="0" role="region" aria-label="Satellite map. Drag or use arrow keys to pan.">
+<canvas id="earth"></canvas><span id="marker" hidden></span>
+<span id="width"></span>
+</div>
+<div class="row"><p id="mapStatus" role="status"></p><a id="worldview" rel="noopener" target="_blank">Open NASA Worldview</a></div>
+<small>NASA EOSDIS GIBS · True color · Drag to pan</small>
+</section>
 <section id="lab">
 <div class="row"><h2>Simulation lab</h2><button id="reset">Reset scenario</button></div>
 <div class="grid">
