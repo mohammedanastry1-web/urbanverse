@@ -8,10 +8,11 @@
 <main id="home">
 <div class="row chooser"><label for="place">Explore a city</label><select id="place"></select><a id="adminLink" href="#admin" hidden>Admin dashboard</a></div>
 <div class="hero">
-<div class="intro"><small>CITY PROFILE</small>
-<h1 id="title">UrbanVerse</h1><p id="about"></p><a id="details" target="_blank" rel="noopener">About this city</a><br><br>
+<div class="intro"><small>CITY OVERVIEW</small>
+<h1 id="title">UrbanVerse</h1><p id="about"></p><a id="details" target="_blank" rel="noopener">About this city</a>
 <a class="cta" href="#lab">Run a simulation</a> <a class="cta" id="mapLink" href="#map">City map</a></div>
 <div class="scene">
+<div class="modelBar"><div><small>3D DIGITAL TWIN</small><strong id="modelName"></strong></div><button hidden id="toggleView"></button></div>
 <canvas aria-label="3D model of Neo Harbor. Drag to rotate, or use the controls below."></canvas>
 <div class="tools"><button id="left" aria-label="Rotate left">↶</button><button id="right" aria-label="Rotate right">↷</button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="homeView">Reset view</button></div>
 </div></div>
@@ -23,7 +24,7 @@
 <article><small>ROAD SPEED · CENTRE</small><strong id="road"></strong></article>
 </div>
 <p id="asof"></p>
-<p class="sources"><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.met.no/">MET Norway</a> · GeoNames population · CAMS air quality · TomTom road segment where available. City layouts are illustrative.</p>
+<details class="credits"><summary>Data sources and model notes</summary><p class="sources"><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.met.no/">MET Norway</a> · GeoNames population · CAMS air quality · TomTom road segment where available. 3D models are illustrative.</p></details>
 <section id="map">
 <div class="row"><h2 id="mapTitle">City map</h2>
 <div><button id="nearer" aria-label="Zoom in on city map">+</button>
@@ -43,7 +44,7 @@
 <label for="event">Emergency scenario</label><select id="event"></select>
 <label for="hour">Start time <output id="time"></output></label><input id="hour" type="range" min="0" max="23" value="17">
 <label for="flow">Travel demand <output id="demand"></output></label><input id="flow" type="range" min="60" max="140" value="100">
-<p id="impact"></p><a href="#home">Inspect 3D impact</a>
+<p id="impact"></p><a id="inspect" href="#home">Inspect 3D impact</a>
 </article>
 <article><small>TRAFFIC FORECAST</small><h3 id="next"></h3>
 <div id="chart"></div><p>Predicted congestion · next 6 hours</p><p id="difference"></p></article>

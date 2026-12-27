@@ -1,6 +1,16 @@
+import {landmarks, render} from './landmarks.mjs';
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 let angle=-.65,zoom=1,state;
-let currentCity;
+let currentCity, overview=false;
+const toggle=document.getElementById('toggleView');
+function resetCamera(){angle=-.38;zoom=1}
+function changeView(value){
+  overview=value;
+  resetCamera();
+  refresh();
+}
+toggle.onclick=()=>changeView(!overview);
+document.getElementById('inspect').onclick=()=>changeView(true);
 let blocks=[];
 function layout(slug){
 const seed=Array.from(slug).reduce((v,c)=>(v*31+c.charCodeAt(0))%997,0);blocks=[];
@@ -13,10 +23,18 @@ for(let x=-5;x<=5;x++) for(let y=-5;y<=5;y++){
 }
 }
 export function draw(event,outage,traffic,plan){
-  const city=document.getElementById("place").value;if(city!==currentCity){currentCity=city;layout(city)}
+  const city=document.getElementById("place").value;if(city!==currentCity){currentCity=city;overview=false;resetCamera();layout(city)}
   state=[event,outage,traffic,plan];
   const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2);
   canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+  const model=landmarks.get(city);
+  const show=model&&!overview;
+  const label=show?model[0]:'City overview';
+  document.getElementById('modelName').textContent=label;
+  toggle.hidden=!model;
+  toggle.textContent=show?'View city':'View landmark';
+  canvas.setAttribute('aria-label',label+'. Illustrative 3D model. Drag to rotate or use the buttons below.');
+  if(show)return render(ctx,city,angle,zoom,w,h);
   const scale=Math.min(w/16.3,h/10.7)*zoom;
   const c=Math.cos(angle),s=Math.sin(angle);
   const depth=(x,y)=>x*s+y*c;
@@ -80,7 +98,7 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>start=null;
 for(const [id,turn,factor] of [['left',-.3,1],['right',.3,1],['plus',0,1.16],['minus',0,1/1.16],['homeView',0,1]]){
   document.getElementById(id).onclick=()=>{
-    angle=id==='homeView'?-.65:angle+turn;
+    angle=id==='homeView'?-.38:angle+turn;
     zoom=id==='homeView'?1:Math.max(.6,Math.min(2,zoom*factor));refresh();
   };
 }

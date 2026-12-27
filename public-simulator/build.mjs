@@ -1,6 +1,6 @@
 import {readFileSync as read, mkdirSync, writeFileSync} from 'node:fs';
 const assets={};
-for(const name of ['index.html','main.mjs','model.mjs','scene.mjs','urban.css','cities.mjs','streets.mjs']){
+for(const name of ['index.html','main.mjs','model.mjs','scene.mjs','landmarks.mjs','urban.css','cities.mjs','streets.mjs']){
   assets['/'+name]=read('web/'+name,'utf8');
 }
 mkdirSync('dist/server',{recursive:true});

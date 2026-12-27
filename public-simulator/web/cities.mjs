@@ -24,7 +24,6 @@ export async function profile(){
  $('details').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(c.name.replaceAll(' ','_'));
  $('details').textContent='About this city';
  $('details').hidden=c.slug==='neo';
- document.querySelector('canvas').setAttribute('aria-label','Illustrative 3D layout for '+c.name);
  const fields=['pop','weather','air','road'];
  fields.forEach(id=>$(id).textContent=c.slug==='neo'?'Fictional city':'Loading…');
  $('asof').textContent='';
